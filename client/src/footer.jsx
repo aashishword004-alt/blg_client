@@ -12,10 +12,6 @@ export default function Footer()
                 <i className="bi bi-plus-square-fill" />
                 <span>Create Blog</span>
             </Link>
-            <Link to="/user" className="nav-item">
-                <i className="bi bi-people" />
-                <span>Users</span>
-            </Link>
             <Link  to="/profile" className="nav-item">
                 <i className="bi bi-person-circle" />
                 <span>Profile</span>

@@ -16,6 +16,7 @@ export default function Profile() {
 
     const [loading, Setloading] = useState(true);
     const [blogsLoading, SetblogsLoading] = useState(true);
+    const [photoLoading, SetphotoLoading] = useState(false);
 
     const [cookie] = useCookies([TOKEN, USERID]);
 
@@ -40,35 +41,36 @@ export default function Profile() {
                 Authorization: `Bearer ${token}`
             }
         })
-        .then((response) => {
+            .then((response) => {
 
-            console.log("Profile Response:", response.data);
+                console.log("Profile Response:", response.data);
 
-            let error = response.data[0].error;
-            let success = response.data[1].success;
-            let message = response.data[2].message;
+                let error = response.data[0].error;
+                let success = response.data[1].success;
+                let message = response.data[2].message;
 
-            if (error !== 'no') {
-                Showerror(error);
-            }
-            else if (success === 'no') {
-                Showerror(message);
-            }
-            else {
-                Setuser(response.data[3].data);
-            }
+                if (error !== 'no') {
+                    Showerror(message);
+                }
+                else if (success === 'no') {
+                    Showerror(message);
+                }
+                else {
+                    Setuser(response.data[3].data);
+                }
 
-        })
-        .catch((error) => {
-            console.log(error);
-            Showerror(
-                error.response?.data?.message ||
-                'Unable to fetch user profile'
-            );
-        })
-        .finally(() => {
-            Setloading(false);
-        });
+            })
+            .catch((error) => {
+                console.log(error);
+
+                Showerror(
+                    error.response?.data?.message ||
+                    'Unable to fetch user profile'
+                );
+            })
+            .finally(() => {
+                Setloading(false);
+            });
 
     }, [userid, token]);
 
@@ -91,38 +93,116 @@ export default function Profile() {
                 Authorization: `Bearer ${token}`
             }
         })
-        .then((response) => {
+            .then((response) => {
 
-            console.log("My Blogs Response:", response.data);
+                console.log("My Blogs Response:", response.data);
+
+                let error = response.data[0].error;
+                let success = response.data[1].success;
+                let message = response.data[2].message;
+                let data = response.data[3].data;
+
+                if (error !== 'no') {
+                    Showerror(message);
+                }
+                else if (success === 'no') {
+                    Showerror(message);
+                }
+                else {
+                    Setblogs(Array.isArray(data) ? data : []);
+                }
+
+            })
+            .catch((error) => {
+                console.log(error);
+
+                Showerror(
+                    error.response?.data?.message ||
+                    'Unable to fetch your blogs'
+                );
+            })
+            .finally(() => {
+                SetblogsLoading(false);
+            });
+
+    }, [userid, token]);
+
+
+    // Update Profile Photo Only
+    const UpdateProfilePhoto = async (e) => {
+
+        const file = e.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!file.type.startsWith('image/')) {
+            Showerror("Please select a valid image");
+            e.target.value = "";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("profilePhoto", file);
+
+        try {
+
+            SetphotoLoading(true);
+
+            const response = await axios.put(
+                "http://localhost:5000/api/users/update-profilephoto",
+                formData,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
 
             let error = response.data[0].error;
             let success = response.data[1].success;
             let message = response.data[2].message;
-            let data = response.data[3].data;
 
             if (error !== 'no') {
-                Showerror(error);
+                Showerror(message);
             }
             else if (success === 'no') {
                 Showerror(message);
             }
             else {
-                Setblogs(Array.isArray(data) ? data : []);
+
+                Showmessage(message);
+
+                // Refresh profile information
+                const profileResponse = await axios.get(
+                    `http://localhost:5000/api/users/user/${userid}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                Setuser(profileResponse.data[3].data);
             }
 
-        })
-        .catch((error) => {
-            console.log(error);
-            Showerror(
-                error.response?.data?.message ||
-                'Unable to fetch your blogs'
-            );
-        })
-        .finally(() => {
-            SetblogsLoading(false);
-        });
+        }
+        catch (error) {
 
-    }, [userid, token]);
+            console.log(error);
+
+            Showerror(
+                error.response?.data?.[2]?.message ||
+                "Unable to update profile photo"
+            );
+
+        }
+        finally {
+            SetphotoLoading(false);
+            e.target.value = "";
+        }
+    };
 
 
     // Profile Loading
@@ -130,9 +210,11 @@ export default function Profile() {
         return (
             <>
                 <Nevbar />
+
                 <h4 className="text-center mt-5">
                     Loading Profile...
                 </h4>
+
                 <Footer />
             </>
         );
@@ -144,6 +226,7 @@ export default function Profile() {
         return (
             <>
                 <Nevbar />
+
                 <ToastContainer />
 
                 <div className="container text-center mt-5">
@@ -154,6 +237,60 @@ export default function Profile() {
             </>
         );
     }
+
+
+    // Delete Post
+    const Postdelete = async (id) => {
+
+        if (!window.confirm("Are you sure you want to delete this blog?")) {
+            return;
+        }
+
+        try {
+
+            let url = `http://localhost:5000/api/post/delete/${id}`;
+
+            const response = await axios({
+                method: 'delete',
+                url: url,
+                responseType: 'json',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            let error = response.data[0].error;
+            let success = response.data[1].success;
+            let message = response.data[2].message;
+
+            if (error !== 'no') {
+                Showerror(message);
+            }
+            else if (success === 'no') {
+                Showerror(message);
+            }
+            else {
+
+                // Remove deleted blog from frontend
+                Setblogs((prevBlogs) =>
+                    prevBlogs.filter((blog) => blog._id !== id)
+                );
+
+                Showmessage(message);
+            }
+
+        }
+        catch (error) {
+
+            console.log(error);
+
+            Showerror(
+                error.response?.data?.message ||
+                "Unable to delete blog"
+            );
+
+        }
+    };
 
 
     return (
@@ -169,7 +306,11 @@ export default function Profile() {
                 <div className="profile-card">
 
                     <img
-                        src={`http://localhost:5000/uploads/profile/${user.profilePhoto}`}
+                        src={
+                            user.profilePhoto
+                                ? `http://localhost:5000/uploads/profile/${user.profilePhoto}`
+                                : "/default-user.png"
+                        }
                         className="profile-image"
                         alt="Profile Photo"
                     />
@@ -201,37 +342,13 @@ export default function Profile() {
 
                     <div className="col-6 col-md-3">
                         <div className="stats-card">
+
                             <h4>
                                 {user.statistics?.publishedBlogs || 0}
                             </h4>
+
                             <p>Published Blogs</p>
-                        </div>
-                    </div>
 
-                    <div className="col-6 col-md-3">
-                        <div className="stats-card">
-                            <h4>
-                                {user.statistics?.comments || 0}
-                            </h4>
-                            <p>Comments</p>
-                        </div>
-                    </div>
-
-                    <div className="col-6 col-md-3">
-                        <div className="stats-card">
-                            <h4>
-                                {user.statistics?.likesGiven || 0}
-                            </h4>
-                            <p>Likes Given</p>
-                        </div>
-                    </div>
-
-                    <div className="col-6 col-md-3">
-                        <div className="stats-card">
-                            <h4>
-                                {user.statistics?.savedBlogs || 0}
-                            </h4>
-                            <p>Saved Blogs</p>
                         </div>
                     </div>
 
@@ -334,17 +451,14 @@ export default function Profile() {
                                                 }
                                             </small>
 
-                                            <span
-                                                className={`badge ${
-                                                    blog.status === 'published'
-                                                        ? 'bg-success'
-                                                        : 'bg-secondary'
-                                                }`}
-                                            >
-                                                {blog.status}
-                                            </span>
-
                                         </div>
+
+                                        <button
+                                            className="btn btn-sm btn-outline-danger"
+                                            onClick={() => Postdelete(blog._id)}
+                                        >
+                                            <i className="bi bi-trash"></i> Delete
+                                        </button>
 
                                     </div>
 
@@ -387,7 +501,7 @@ export default function Profile() {
 
                             <div className="modal-body">
 
-                                <form>
+                                <form onSubmit={(e) => e.preventDefault()}>
 
                                     <div className="mb-3">
 
@@ -419,6 +533,8 @@ export default function Profile() {
                                     </div>
 
 
+                                    {/* Update Profile Photo Only */}
+
                                     <div className="mb-3">
 
                                         <label className="form-label">
@@ -429,17 +545,17 @@ export default function Profile() {
                                             type="file"
                                             className="form-control"
                                             accept="image/*"
+                                            onChange={UpdateProfilePhoto}
+                                            disabled={photoLoading}
                                         />
 
+                                        {photoLoading && (
+                                            <small className="text-primary">
+                                                Updating profile photo...
+                                            </small>
+                                        )}
+
                                     </div>
-
-
-                                    <button
-                                        type="submit"
-                                        className="btn edit-btn w-100"
-                                    >
-                                        Save Changes
-                                    </button>
 
                                 </form>
 
@@ -457,5 +573,4 @@ export default function Profile() {
 
         </>
     );
-
 }
