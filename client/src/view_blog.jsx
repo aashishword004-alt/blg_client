@@ -24,7 +24,7 @@ export default function View_blog() {
             return;
         }
 
-        let url = `http://localhost:5000/api/post/${id}`;
+        let url = `https://blg-backed-3.onrender.com/api/post/${id}`;
 
         axios({
             method: 'get',

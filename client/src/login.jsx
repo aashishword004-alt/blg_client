@@ -17,7 +17,7 @@ export default function Login() {
 
     let navigate = useNavigate('')
     let userLogin = function (e) {
-        let url = 'http://localhost:5000/api/users/login';
+        let url = 'https://blg-backed-3.onrender.com/api/users/login';
         e.preventDefault();
 
 

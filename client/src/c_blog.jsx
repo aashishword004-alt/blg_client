@@ -29,7 +29,7 @@ export default function Create_blog() {
     // Fetch Category
     useEffect(() => {
 
-        let url = 'http://localhost:5000/api/category/';
+        let url = 'https://blg-backed-3.onrender.com/api/category/';
 
         axios({
             method: 'get',
@@ -71,7 +71,7 @@ export default function Create_blog() {
         let form = e.currentTarget;
         let formdata = new FormData(form);
 
-        let url = `http://localhost:5000/api/post/create/${userid}`;
+        let url = `https://blg-backed-3.onrender.com/api/post/create/${userid}`;
 
         axios({
             method: 'post',

@@ -19,7 +19,7 @@ export default function Forgotpassword() {
             email: email
         };
 
-        const url = 'http://localhost:5000/api/users/forgot_password';
+        const url = 'https://blg-backed-3.onrender.com/api/users/forgot_password';
 
         axios.put(url, data, {
             headers: {

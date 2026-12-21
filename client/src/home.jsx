@@ -16,7 +16,7 @@ export default function Home() {
 
 
   useEffect(() => {
-    let url = 'http://localhost:5000/api/post/'
+    let url = 'https://blg-backed-3.onrender.com/api/post/'
     if (!token) {
       Showerror('Please login First');
       return
@@ -69,7 +69,7 @@ export default function Home() {
       {blog.map((items) => (
         <div className="card blog-card" key={items._id}>
           <img
-            src={`http://localhost:5000/uploads/${items.coverImage}`}
+            src={`https://blg-backed-3.onrender.com/uploads/${items.coverImage}`}
             alt={items.title}
           />
 

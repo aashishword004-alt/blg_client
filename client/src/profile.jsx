@@ -31,7 +31,7 @@ export default function Profile() {
             return;
         }
 
-        let url = `http://localhost:5000/api/users/user/${userid}`;
+        let url = `https://blg-backed-3.onrender.com/api/users/user/${userid}`;
 
         axios({
             method: 'get',
@@ -176,7 +176,7 @@ export default function Profile() {
 
                 // Refresh profile information
                 const profileResponse = await axios.get(
-                    `http://localhost:5000/api/users/user/${userid}`,
+                    `https://blg-backed-3.onrender.com/api/users/user/${userid}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -248,7 +248,7 @@ export default function Profile() {
 
         try {
 
-            let url = `http://localhost:5000/api/post/delete/${id}`;
+            let url = `https://blg-backed-3.onrender.com/api/post/delete/${id}`;
 
             const response = await axios({
                 method: 'delete',
@@ -308,7 +308,7 @@ export default function Profile() {
                     <img
                         src={
                             user.profilePhoto
-                                ? `http://localhost:5000/uploads/profile/${user.profilePhoto}`
+                                ? `https://blg-backed-3.onrender.com/uploads/profile/${user.profilePhoto}`
                                 : "/default-user.png"
                         }
                         className="profile-image"
@@ -416,7 +416,7 @@ export default function Profile() {
 
                                     {blog.coverImage && (
                                         <img
-                                            src={`http://localhost:5000/uploads/${blog.coverImage}`}
+                                            src={`https://blg-backed-3.onrender.com/uploads/${blog.coverImage}`}
                                             className="card-img-top"
                                             alt={blog.title}
                                             style={{

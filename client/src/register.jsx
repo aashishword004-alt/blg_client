@@ -25,7 +25,7 @@ export default function Register() {
             password: password
         };
 
-        const url = 'http://localhost:5000/api/users/register';
+        const url = 'https://blg-backed-3.onrender.com/api/users/register';
 
         axios.post(url, data, {
             headers: {

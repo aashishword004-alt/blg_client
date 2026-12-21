@@ -14,7 +14,7 @@ export default function User() {
 
     useEffect(() => {
 
-        let url = 'http://localhost:5000/api/users/';
+        let url = 'https://blg-backed-3.onrender.com/api/users/';
 
         axios({
             method: 'get',
